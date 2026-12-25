@@ -8,7 +8,6 @@
 5. Open `/setup` once to enter the site name, admin username, and a password of at least 12 characters.
 6. Sign in at `/logingin`; manage site sections, projects, and contact details at `/admin`.
 
-The first successful click on **Complete setup** now initializes the PostgreSQL database automatically. It uses `DATABASE_URL` when present; otherwise it builds a local connection from the `POSTGRES_*` variables, connects to the maintenance `postgres` database, creates the target database if missing, applies `db/schema.sql`, and then creates the administrator/site records.
+The first successful click on **Complete setup** initializes the PostgreSQL database automatically. It uses `DATABASE_URL` when present; otherwise it builds a local connection from the `POSTGRES_*` variables, connects to the maintenance `postgres` database, creates the target database if missing, applies `db/schema.sql`, and then creates the administrator/site records.
 
 The PostgreSQL user must have permission to create databases (`CREATEDB`). The application cannot start PostgreSQL itself.
-
