@@ -6,9 +6,8 @@ export const runtime = "nodejs";
 
 export async function GET() {
   try {
-    await pool.query("SELECT 1");
     const result = await pool.query<{ setup_completed: boolean }>("SELECT setup_completed FROM site_settings WHERE id=1");
-    return NextResponse.json({ configured: true, setupCompleted: result.rows[0]?.setup_completed ?? false });
+    return NextResponse.json({ configured: true, setupCompleted: Boolean(result.rows[0]?.setup_completed) });
   } catch {
     return NextResponse.json({ configured: false, setupCompleted: false, databaseSource, error: `Cannot connect to ${databaseSource}.` }, { status: 503 });
   }
@@ -37,13 +36,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: true });
     } catch (error) {
       await client.query("ROLLBACK");
-      const message = error instanceof Error && "code" in error && error.code === "23505" ? "That administrator username is already in use." : "Could not complete setup.";
-      return NextResponse.json({ error: message }, { status: 400 });
+      const duplicate = typeof error === "object" && error !== null && "code" in error && error.code === "ER_DUP_ENTRY";
+      return NextResponse.json({ error: duplicate ? "That administrator username is already in use." : "Could not complete setup." }, { status: 400 });
     } finally {
       client.release();
     }
   } catch {
-    const message = error instanceof Error && error.message.includes("permission denied") ? "PostgreSQL connected, but this user cannot create databases. Grant CREATEDB or create the database manually." : error instanceof Error ? error.message : "Database setup failed.";
-    return NextResponse.json({ error: message }, { status: 503 });
+    return NextResponse.json({ error: "Database setup failed. Check the MySQL connection settings and user permissions." }, { status: 503 });
   }
 }
